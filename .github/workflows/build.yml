@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q Jarvis-upgraded.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - working-directory: Jarvis-upgraded
+        run: flutter pub get
+      - working-directory: Jarvis-upgraded
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-apk
+          path: Jarvis-upgraded/build/app/outputs/flutter-apk/app-release.apk
